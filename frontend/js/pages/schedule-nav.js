@@ -5,8 +5,13 @@
  */
 
 const ROUTES = {
+<<<<<<< HEAD
     view: "/schedule.html",
     edit: "/schedule-edit.html"
+=======
+    view: "/schedule",
+    edit: "/schedule/edit"
+>>>>>>> Info
 };
 
 export function getGroupFromUrl() {

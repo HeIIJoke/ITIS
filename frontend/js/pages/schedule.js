@@ -1,6 +1,13 @@
+<<<<<<< HEAD
 import { getGroupFromUrl, setGroupInUrl, goToScheduleEdit } from "./schedule-nav.js";
 
 export async function initSchedulePage() {
+=======
+import { authenticatedFetch } from "../auth.js";
+import { getGroupFromUrl, setGroupInUrl, goToScheduleEdit } from "./schedule-nav.js";
+
+export async function initSchedulePage(canEdit = false) {
+>>>>>>> Info
     const groupSelect = document.getElementById("schedule-group");
     const weekButtons = document.querySelectorAll(".week-btn");
     const scheduleBody = document.getElementById("schedule-body");
@@ -14,8 +21,15 @@ export async function initSchedulePage() {
     let currentWeek = loadSavedWeek();
     let groups = [];
     let classTimes = [];
+<<<<<<< HEAD
 
     if (!scheduleBody) return;
+=======
+    let loadVersion = 0;
+
+    if (!scheduleBody) return;
+    if (editLink) editLink.hidden = !canEdit;
+>>>>>>> Info
 
     // Восстановить активную кнопку недели из сохранённого значения
     weekButtons.forEach((btn) => {
@@ -67,22 +81,39 @@ export async function initSchedulePage() {
 
     // Горячие клавиши: 1 — числитель, 2 — знаменатель, E — редактировать
     document.addEventListener("keydown", (event) => {
+<<<<<<< HEAD
         if (event.target.matches("input, textarea, select")) return;
+=======
+        if (!scheduleBody.isConnected || event.target.matches("input, textarea, select")) return;
+>>>>>>> Info
 
         if (event.key === "1") {
             document.querySelector('.week-btn[data-week="odd"]')?.click();
         } else if (event.key === "2") {
             document.querySelector('.week-btn[data-week="even"]')?.click();
+<<<<<<< HEAD
         } else if (event.key.toLowerCase() === "e" && !event.ctrlKey && !event.metaKey) {
+=======
+        } else if (canEdit && event.key.toLowerCase() === "e" && !event.ctrlKey && !event.metaKey) {
+>>>>>>> Info
             goToScheduleEdit(groupSelect ? groupSelect.value : getGroupFromUrl());
         }
     });
 
+<<<<<<< HEAD
+=======
+    await loadSchedules();
+
+>>>>>>> Info
     /* ---------- ЗАГРУЗКА ДАННЫХ ---------- */
 
     async function loadGroups() {
         try {
+<<<<<<< HEAD
             const response = await fetch("/api/groups");
+=======
+            const response = await authenticatedFetch("/api/groups");
+>>>>>>> Info
             if (!response.ok) throw new Error("Не удалось загрузить группы");
 
             groups = await response.json();
@@ -103,21 +134,37 @@ export async function initSchedulePage() {
                 setGroupInUrl(groupSelect.value);
             }
         } catch (error) {
+<<<<<<< HEAD
             console.error("Ошибка загрузки групп:", error);
+=======
+            throw error;
+>>>>>>> Info
         }
     }
 
     async function loadClassTimes() {
         try {
+<<<<<<< HEAD
             const response = await fetch("/api/class-times");
             if (!response.ok) throw new Error("Не удалось загрузить время пар");
             classTimes = await response.json();
         } catch (error) {
             console.error("Ошибка загрузки времени пар:", error);
+=======
+            const response = await authenticatedFetch("/api/class-times");
+            if (!response.ok) throw new Error("Не удалось загрузить время пар");
+            classTimes = await response.json();
+        } catch (error) {
+            throw error;
+>>>>>>> Info
         }
     }
 
     async function loadSchedules() {
+<<<<<<< HEAD
+=======
+        const version = ++loadVersion;
+>>>>>>> Info
         if (!groupSelect || !groupSelect.value) {
             scheduleBody.textContent = "Выберите группу";
             return;
@@ -129,6 +176,7 @@ export async function initSchedulePage() {
             const params = new URLSearchParams();
             params.append("group_id", groupSelect.value);
 
+<<<<<<< HEAD
             const response = await fetch(`/api/schedules?${params.toString()}`);
             if (!response.ok) throw new Error("Не удалось загрузить расписание");
 
@@ -137,6 +185,16 @@ export async function initSchedulePage() {
         } catch (error) {
             console.error("Ошибка загрузки расписания:", error);
             scheduleBody.textContent = "Не удалось загрузить расписание.";
+=======
+            const response = await authenticatedFetch(`/api/schedules?${params.toString()}`);
+            if (!response.ok) throw new Error("Не удалось загрузить расписание");
+
+            const schedules = await response.json();
+            if (version === loadVersion && scheduleBody.isConnected) renderSchedule(schedules);
+        } catch (error) {
+            console.error("Ошибка загрузки расписания:", error);
+            if (version === loadVersion) scheduleBody.textContent = "Не удалось загрузить расписание.";
+>>>>>>> Info
         }
     }
 
@@ -196,7 +254,11 @@ export async function initSchedulePage() {
     function buildEditHref(groupId) {
         const params = new URLSearchParams();
         if (groupId) params.append("group", groupId);
+<<<<<<< HEAD
         return `/schedule-edit.html?${params.toString()}`;
+=======
+        return `/schedule/edit?${params.toString()}`;
+>>>>>>> Info
     }
 
     function createLessonCard(lesson) {

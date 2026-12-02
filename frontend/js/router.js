@@ -1,17 +1,30 @@
 import { canAccess } from "./permissions.js";
 import { readAccount, signOut } from "./auth.js";
+<<<<<<< HEAD
 import { renderCredentials, renderProfile, renderUserAdmin } from "./pages/auth.js";
 import { initListTeachers } from "./pages/teachers/list_teachers.js";
 import { initProfileTeacher } from "./pages/teachers/profile_teachers.js";
 import { initAdminTeachers } from "./pages/teachers/admin_teachers.js";
 import { initNewsPage } from "./pages/news.js";
 import { initNewsDetailPage } from "./pages/news_detail.js";
+=======
+import { renderCredentials, renderProfile } from "./pages/auth.js";
+import { initListTeachers } from "./pages/teachers/list_teachers.js";
+import { initProfileTeacher } from "./pages/teachers/profile_teachers.js";
+import { initNewsPage } from "./pages/news.js";
+import { initNewsDetailPage } from "./pages/news_detail.js";
+import { renderAdminPanel } from "./pages/admin.js";
+>>>>>>> Info
 import { initSchedulePage } from "./pages/schedule.js";
 import { initScheduleEditPage } from "./pages/schedule-edit.js";
 
 
 const routes = [
   { path: /^\/$/, template: "/pages/home.html" },
+<<<<<<< HEAD
+=======
+  { path: /^\/about\/?$/, template: "/pages/about.html" },
+>>>>>>> Info
   { path: /^\/teachers\/?$/, template: "/pages/teachers/teachers.html", init: initListTeachers },
   {
     path: /^\/teachers\/(\d+)\/?$/,
@@ -30,12 +43,19 @@ const routes = [
   },
   {
     path: /^\/teachers\/admin\/?$/,
+<<<<<<< HEAD
     template: "/pages/teachers/admin_teachers.html",
     fragment: "#teachers-admin-template",
     access: "admin",
     init: initAdminTeachers,
   },
   { path: /^\/admin\/users\/?$/, access: "admin", init: () => renderUserAdmin(app) },
+=======
+    access: "admin",
+    init: () => renderAdminPanel(app, "teachers"),
+  },
+  { path: /^\/admin(?:\/(users|roles|teachers))?\/?$/, access: "admin", init: (match) => renderAdminPanel(app, match[1] || "users") },
+>>>>>>> Info
   { path: /^\/profile\/?$/, access: "account", init: (_, account) => renderProfile(app, account) },
   {
     path: /^\/(login)\/?$/,
@@ -49,6 +69,7 @@ const routes = [
   },
 
   {
+<<<<<<< HEAD
     re: /^\/schedule\/edit\/?$/,
     load: async () => {
       const res = await fetch("/pages/schedule/schedule-edit.html");
@@ -64,6 +85,15 @@ const routes = [
       app.innerHTML = await res.text();
       return await initSchedulePage();      
     },
+=======
+    path: /^\/schedule\/edit\/?$/, access: "admin",
+    template: "/pages/schedule-edit.html", init: initScheduleEditPage,
+  },
+
+  {
+    path: /^\/schedule\/?$/, access: "schedule",
+    template: "/pages/schedule.html", init: (_, account) => initSchedulePage(account.role === "admin"),
+>>>>>>> Info
   },
 ];
 
@@ -101,7 +131,11 @@ async function render(pathname) {
 
     app.classList.toggle("home-view", pathname === "/");
     document.querySelectorAll("#site-nav a").forEach(a => {
+<<<<<<< HEAD
       if (new URL(a.href).pathname === pathname) a.setAttribute("aria-current", "page");
+=======
+      if (new URL(a.href).pathname === pathname || (new URL(a.href).pathname === "/admin" && (pathname.startsWith("/admin/") || pathname === "/teachers/admin"))) a.setAttribute("aria-current", "page");
+>>>>>>> Info
       else a.removeAttribute("aria-current");
     });
     if (!route) {
@@ -109,7 +143,11 @@ async function render(pathname) {
       return;
     }
     if (route.access && !account) {
+<<<<<<< HEAD
       navigate("/login", { replace: true });
+=======
+      navigate(`/login?next=${encodeURIComponent(pathname + location.search)}`, { replace: true });
+>>>>>>> Info
       return;
     }
     if (!canAccess(account, route.access)) {
@@ -151,6 +189,10 @@ logoutButton.addEventListener("click", async () => {
 document.addEventListener("click", (event) => {
   const link = event.target.closest("a[data-link]");
   if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+<<<<<<< HEAD
+=======
+  if (app.querySelector(".schedule-edit-page")) return; // native navigation preserves beforeunload warning
+>>>>>>> Info
   event.preventDefault();
   navigate(link.href);
 });

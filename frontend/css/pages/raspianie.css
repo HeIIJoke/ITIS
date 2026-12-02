@@ -259,7 +259,11 @@
   vertical-align: middle;
 }
 
+<<<<<<< HEAD
 .lessons-edit-table input[type="text"],
+=======
+.lessons-edit-table input[type='text'],
+>>>>>>> Info
 .lessons-edit-table select {
   width: 100%;
   box-sizing: border-box;
@@ -272,7 +276,11 @@
   color: #222;
 }
 
+<<<<<<< HEAD
 .lessons-edit-table input[type="text"]:focus,
+=======
+.lessons-edit-table input[type='text']:focus,
+>>>>>>> Info
 .lessons-edit-table select:focus {
   outline: none;
   border-color: #2c5aa0;
@@ -316,4 +324,8 @@
   .schedule-table td {
     padding: 6px 8px;
   }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> Info

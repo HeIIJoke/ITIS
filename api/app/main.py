@@ -1,9 +1,9 @@
 from pathlib import Path
 
 from api.app.paths import UPLOAD_DIR
-from api.app.routers import auth, news, teachers_router
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from api.app.routers import news, teachers_router, auth, schedule
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 app = FastAPI()
@@ -18,6 +18,7 @@ app.include_router(auth.router)
 app.include_router(auth.admin_router)
 app.include_router(news.router)
 app.include_router(teachers_router.router)
+app.include_router(schedule.router)
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
@@ -41,7 +42,10 @@ async def assets(path: str):
 
 
 @app.get("/{path:path}", include_in_schema=False)
-async def frontend(path: str = ""):
+async def frontend(request: Request, path: str = ""):
+    if path in {"schedule.html", "schedule-edit.html"}:
+        target = "/schedule/edit" if path == "schedule-edit.html" else "/schedule"
+        return RedirectResponse(target + ("?" + request.url.query if request.url.query else ""))
     if not path:
         return FileResponse(FRONTEND_DIR / "index.html")
 
@@ -52,6 +56,9 @@ async def frontend(path: str = ""):
 
     if file_path.is_file():
         return FileResponse(file_path)
+
+    if path == "api" or path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="API endpoint not found")
 
     if Path(path).suffix:
         raise HTTPException(status_code=404, detail="File not found")

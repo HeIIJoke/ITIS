@@ -4,16 +4,32 @@ from datetime import date
 from pathlib import Path
 from typing import List, Optional
 
+<<<<<<< HEAD
 from api.app.core.auth import require_admin
 from api.app.core.database import get_db
 from api.app.models.teachers_model import Teacher
 from api.app.paths import UPLOAD_DIR
 from api.app.schemas.teacher_scheme import PublicTeacherResponse, TeacherResponse
+=======
+from api.app.core.database import get_db
+from api.app.models.teachers_model import Teacher
+from api.app.paths import UPLOAD_DIR
+from api.app.schemas.teacher_scheme import TeacherResponse, PublicTeacherResponse
+>>>>>>> Info
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
 from pydantic import EmailStr
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+<<<<<<< HEAD
+=======
+from api.app.core.auth import require_admin
+from api.app.core.database import get_db
+from api.app.models.teachers_model import Teacher
+from api.app.schemas.teacher_scheme import TeacherResponse
+from api.app.paths import UPLOAD_DIR
+
+>>>>>>> Info
 router = APIRouter(prefix="/api/teachers", tags=["teachers"])
 
 # UPLOAD_DIR = Path("uploads/teachers")
@@ -30,6 +46,7 @@ def get_or_404(teacher_id: int, db: Session) -> Teacher:
     return teacher
 
 
+<<<<<<< HEAD
 # @router.get("/public", response_model=List[PublicTeacherResponse])
 # def get_public_teachers(db: Session = Depends(get_db)):
 #     return db.query(Teacher).all()
@@ -63,12 +80,21 @@ def get_public_teachers(db: Session = Depends(get_db)):
     for t in teachers:
         t.position_name = positions_map.get(t.position_id)
     return teachers
+=======
+@router.get("/public", response_model=List[PublicTeacherResponse])
+def get_public_teachers(db: Session = Depends(get_db)):
+    return db.query(Teacher).all()
+>>>>>>> Info
 
 
 @router.get("/public/{teacher_id}", response_model=PublicTeacherResponse)
 def get_public_teacher(teacher_id: int, db: Session = Depends(get_db)):
+<<<<<<< HEAD
     teacher = get_or_404(teacher_id, db)
     return _attach_position_name(teacher, db)
+=======
+    return get_or_404(teacher_id, db)
+>>>>>>> Info
 
 
 @router.get("", response_model=List[TeacherResponse], dependencies=[Depends(require_admin)])
