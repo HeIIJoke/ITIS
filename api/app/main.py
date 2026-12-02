@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from api.app.paths import UPLOAD_DIR
-from api.app.routers import news, teachers_router, auth
+from api.app.routers import auth, news, teachers_router
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
