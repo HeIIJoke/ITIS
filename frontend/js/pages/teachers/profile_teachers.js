@@ -60,7 +60,7 @@ export async function initProfileTeacher(params) {
       .filter(Boolean)
       .join(" ");
 
-    const degreeText = formatDegree(t.degree);
+const degreeText = formatDegree(t.degree);
     const titleText = formatTitle(t.academic_title);
 
     container.innerHTML = `
@@ -70,6 +70,7 @@ export async function initProfileTeacher(params) {
         <div>
           <h1>${escapeHtml(fio || "Без имени")}</h1>
           
+          ${t.position_name ? `<p><strong>Должность:</strong> ${escapeHtml(t.position_name)}</p>` : ""}
           ${degreeText ? `<p><strong>Учёная степень:</strong> ${escapeHtml(degreeText)}</p>` : ""}
           ${titleText ? `<p><strong>Учёное звание:</strong> ${escapeHtml(titleText)}</p>` : ""}
           ${t.email ? `<p><strong>Email:</strong> <a href="mailto:${escapeHtml(t.email)}">${escapeHtml(t.email)}</a></p>` : ""}

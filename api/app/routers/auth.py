@@ -4,14 +4,6 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from fastapi.security import HTTPAuthorizationCredentials
-from pwdlib import PasswordHash
-from pwdlib.exceptions import UnknownHashError
-from pydantic import BaseModel, ConfigDict, SecretStr, StringConstraints
-from sqlalchemy import delete, select
-from sqlalchemy.orm import Session
-
 from api.app.core.auth import (
     COOKIE_PATH,
     REFRESH_COOKIE,
@@ -26,6 +18,13 @@ from api.app.core.auth import (
 )
 from api.app.core.database import get_db
 from api.app.models.auth import AuthSession, Role, User
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.security import HTTPAuthorizationCredentials
+from pwdlib import PasswordHash
+from pwdlib.exceptions import UnknownHashError
+from pydantic import BaseModel, ConfigDict, SecretStr, StringConstraints
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
 
 Login = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50, pattern=r"^[^\x00]+$")]
 NewLogin = Annotated[Login, StringConstraints(min_length=3)]

@@ -1,10 +1,9 @@
 from datetime import datetime
 from uuid import UUID
 
+from api.app.core.database import Base
 from sqlalchemy import Boolean, DateTime, ForeignKey, String, Uuid
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from api.app.core.database import Base
 
 
 class Role(Base):

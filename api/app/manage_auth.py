@@ -1,9 +1,10 @@
 import argparse
 from getpass import getpass
-from pwdlib import PasswordHash
-from sqlalchemy import select
+
 from api.app.core.database import SessionLocal
 from api.app.models.auth import Role, User
+from pwdlib import PasswordHash
+from sqlalchemy import select
 
 
 def main() -> None:
