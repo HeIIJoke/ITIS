@@ -20,7 +20,15 @@ export function renderCredentials(container, navigate) {
     event.preventDefault(); button.disabled = true; status.textContent = '';
     try {
       await submitCredentials(Object.fromEntries(new FormData(form)));
+<<<<<<< HEAD
       if (form.isConnected) navigate('/', {replace: true});
+=======
+      if (form.isConnected) {
+        const next = new URLSearchParams(location.search).get("next");
+        const target = next && /^\/(?![\/\\])/.test(next) && new URL(next, location.origin).origin === location.origin ? next : "/";
+        navigate(target, {replace: true});
+      }
+>>>>>>> Info
     } catch (error) { status.textContent = error.message; }
     finally { button.disabled = false; }
   });

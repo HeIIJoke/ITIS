@@ -5,12 +5,13 @@ from hashlib import sha256
 from uuid import UUID
 
 import jwt
-from api.app.core.database import get_db
-from api.app.models.auth import AuthSession, User
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
+from api.app.core.database import get_db
+from api.app.models.auth import AuthSession, User
 
 ACCESS_DURATION = timedelta(minutes=15)
 SESSION_DURATION = timedelta(days=7)

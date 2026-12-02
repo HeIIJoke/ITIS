@@ -4,6 +4,14 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal
 from uuid import uuid4
 
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.security import HTTPAuthorizationCredentials
+from pwdlib import PasswordHash
+from pwdlib.exceptions import UnknownHashError
+from pydantic import BaseModel, ConfigDict, SecretStr, StringConstraints
+from sqlalchemy import delete, select
+from sqlalchemy.orm import Session
+
 from api.app.core.auth import (
     COOKIE_PATH,
     REFRESH_COOKIE,
@@ -18,13 +26,6 @@ from api.app.core.auth import (
 )
 from api.app.core.database import get_db
 from api.app.models.auth import AuthSession, Role, User
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from fastapi.security import HTTPAuthorizationCredentials
-from pwdlib import PasswordHash
-from pwdlib.exceptions import UnknownHashError
-from pydantic import BaseModel, ConfigDict, SecretStr, StringConstraints
-from sqlalchemy import delete, select
-from sqlalchemy.orm import Session
 
 Login = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50, pattern=r"^[^\x00]+$")]
 NewLogin = Annotated[Login, StringConstraints(min_length=3)]
@@ -182,3 +183,53 @@ def change_role(
     user.role = db.scalars(select(Role).where(Role.name == body.role)).one()
     db.commit()
     return account(user)
+
+
+class ManagedAccount(Account):
+    is_active: bool
+
+
+class CreateAccount(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    login: NewLogin
+    password: Annotated[SecretStr, StringConstraints(min_length=12, max_length=128)]
+    role: AssignableRole
+
+
+class AccountState(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    is_active: bool
+
+
+@admin_router.get("/list", response_model=list[ManagedAccount])
+def list_users(db: Session = Depends(get_db)):
+    return [ManagedAccount(**account(user).model_dump(), is_active=bool(user.is_active))
+            for user in db.scalars(select(User).order_by(User.login)).all()]
+
+
+@admin_router.post("", status_code=201, response_model=ManagedAccount)
+def create_user(body: CreateAccount, db: Session = Depends(get_db)):
+    from sqlalchemy.exc import IntegrityError
+    role = db.scalars(select(Role).where(Role.name == body.role)).one()
+    user = User(login=body.login, password_hash=password_hash.hash(body.password.get_secret_value()), role=role, is_active=True)
+    db.add(user)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(409, "Логин уже занят")
+    return ManagedAccount(**account(user).model_dump(), is_active=True)
+
+
+@admin_router.patch("/state", response_model=ManagedAccount)
+def set_user_state(login: Annotated[Login, Query()], body: AccountState, db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.login == login).with_for_update())
+    if user is None:
+        raise HTTPException(404, "Пользователь не найден")
+    if user.role and user.role.name == "admin":
+        raise HTTPException(403, "Нельзя отключить администратора через панель")
+    user.is_active = body.is_active
+    if not body.is_active:
+        db.execute(delete(AuthSession).where(AuthSession.user_id == user.id))
+    db.commit()
+    return ManagedAccount(**account(user).model_dump(), is_active=body.is_active)
