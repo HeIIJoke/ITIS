@@ -1,0 +1,50 @@
+<section class="schedule-page">
+  <link rel="stylesheet" href="/css/pages/raspianie.css" />
+  <header class="portal-heading">
+    <span>УЧЕБНЫЙ ПРОЦЕСС</span>
+    <h1>Расписание занятий</h1>
+    <p>Учебные группы, занятия и расписание на неделю</p>
+  </header>
+
+  <div class="schedule-toolbar">
+    <div class="form-group">
+      <label for="schedule-group">Группа</label>
+      <select id="schedule-group"></select>
+    </div>
+
+    <div class="form-group">
+      <label>Неделя</label>
+      <div class="week-toggle" role="group" aria-label="Выбор недели">
+        <button type="button" class="week-btn is-active" data-week="odd">
+          Числитель
+        </button>
+        <button type="button" class="week-btn" data-week="even">
+          Знаменатель
+        </button>
+      </div>
+    </div>
+
+    <a id="edit-link" class="btn-primary" href="/schedule/edit"
+      >✎ Редактировать расписание</a
+    >
+  </div>
+
+  <div class="schedule-wrapper">
+    <table class="schedule-table">
+      <thead>
+        <tr>
+          <th class="time-col">Время</th>
+          <th>Понедельник</th>
+          <th>Вторник</th>
+          <th>Среда</th>
+          <th>Четверг</th>
+          <th>Пятница</th>
+          <th>Суббота</th>
+        </tr>
+      </thead>
+      <tbody id="schedule-body"></tbody>
+    </table>
+  </div>
+
+  <p id="schedule-info"></p>
+</section>

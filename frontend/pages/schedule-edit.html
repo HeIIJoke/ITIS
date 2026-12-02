@@ -1,0 +1,49 @@
+<section class="schedule-page schedule-edit-page">
+  <link rel="stylesheet" href="/css/pages/raspianie.css"> 
+
+  <div class="page-head">
+    <h2>Редактирование расписания</h2>
+    <a id="back-link" class="btn-secondary" href="/schedule">← К расписанию</a>
+  </div>
+
+  <div class="publish-card">
+    <div class="form-group" style="margin: 0;">
+      <label for="edit-group">Группа</label>
+      <select id="edit-group"></select>
+    </div>
+  </div>
+
+  <div class="edit-toolbar">
+    <button type="button" id="add-row-btn" class="btn-secondary">+ Добавить занятие</button>
+    <div class="edit-toolbar-right">
+      <span id="save-status" class="save-status"></span>
+      <button type="button" id="cancel-btn" class="btn-secondary">Отмена</button>
+      <button type="button" id="save-btn" class="btn-primary">💾 Сохранить</button>
+    </div>
+  </div>
+
+  <p class="edit-hint">
+    Кликните в любую ячейку и редактируйте с клавиатуры. <kbd>Tab</kbd> — переход между полями,
+    <kbd>Ctrl</kbd>+<kbd>S</kbd> — сохранить.
+  </p>
+
+  <div class="schedule-wrapper">
+    <table class="schedule-table lessons-edit-table">
+      <thead>
+        <tr>
+          <th>День недели</th>
+          <th>Время</th>
+          <th>Неделя</th>
+          <th>Предмет</th>
+          <th>Преподаватель</th>
+          <th>Аудитория</th>
+          <th>Тип занятия</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="edit-body"></tbody>
+    </table>
+  </div>
+
+</section>
+
