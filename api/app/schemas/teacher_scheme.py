@@ -1,4 +1,3 @@
-
 from datetime import date
 from enum import IntEnum
 from typing import Optional
@@ -7,14 +6,14 @@ from pydantic import BaseModel, ConfigDict, EmailStr
 
 
 class Degree(IntEnum):
-    NONE      = 0
+    NONE = 0
     CANDIDATE = 1
-    DOCTOR    = 2
+    DOCTOR = 2
 
 
 class AcademicTitle(IntEnum):
-    NONE      = 0
-    DOCENT    = 1
+    NONE = 0
+    DOCENT = 1
     PROFESSOR = 2
 
 
@@ -54,4 +53,17 @@ class TeacherUpdate(BaseModel):
 
 class TeacherResponse(TeacherBase):
     id: int
+    model_config = ConfigDict(from_attributes=True)
+
+
+class PublicTeacherResponse(BaseModel):
+    id: int
+    last_name: str
+    first_name: str
+    middle_name: Optional[str] = None
+    position_id: Optional[int] = None
+    degree: Degree = Degree.NONE
+    academic_title: AcademicTitle = AcademicTitle.NONE
+    bio: Optional[str] = None
+    image_url: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
