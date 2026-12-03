@@ -1,8 +1,8 @@
 export const permissions = Object.freeze({
   guest: ['public'],
-  student: ['public', 'account', 'schedule'],
-  teacher: ['public', 'account', 'schedule'],
-  admin: ['public', 'account', 'schedule', 'admin'],
+  student: ['public', 'account', 'schedule', 'disciplines'],
+  teacher: ['public', 'account', 'schedule', 'disciplines'],
+  admin: ['public', 'account', 'schedule', 'disciplines', 'admin'],
 });
 export function canAccess(account, access = 'public') {
   if (access === 'guest') return !account;

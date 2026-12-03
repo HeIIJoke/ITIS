@@ -9,9 +9,16 @@ import { initNewsDetailPage } from "./pages/news_detail.js";
 import { renderAdminPanel } from "./pages/admin.js";
 import { initSchedulePage } from "./pages/schedule.js";
 import { initScheduleEditPage } from "./pages/schedule-edit.js";
+import { initDisciplinesPage } from "./pages/disciplines.js";
 
 
 const routes = [
+  {
+    path: /^\/disciplines\/?$/,
+    access: 'disciplines',
+    template: '/pages/disciplines.html',
+    init: (_, account) => initDisciplinesPage(account.role === 'admin'),
+  },
   { path: /^\/$/, template: "/pages/home.html" },
   { path: /^\/about\/?$/, template: "/pages/about.html" },
   { path: /^\/faq\/?$/, template: "/pages/faq.html", init: initFaqPage },

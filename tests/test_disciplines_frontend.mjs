@@ -1,0 +1,10 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { filterDisciplines, filterTeachers } from '../frontend/js/pages/disciplines.js';
+const items = [{name:'Базы данных'}, {name:'Веб-разработка'}, {name:'Математика'}];
+const teachers = [{id:1,name:'Иванов Иван Иванович'},{id:2,name:'Смирнова Анна Александровна'}];
+test('all', () => assert.equal(filterDisciplines(items).length, 3));
+test('case insensitive name search', () => assert.deepEqual(filterDisciplines(items, ' БАЗЫ '), [items[0]]));
+test('no match', () => assert.deepEqual(filterDisciplines(items, 'нет такой'), []));
+test('teacher search', () => assert.deepEqual(filterTeachers(teachers, ' СМИРНОВА '), [teachers[1]]));
+test('empty teacher search', () => assert.deepEqual(filterTeachers(teachers), teachers));

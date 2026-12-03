@@ -2,6 +2,7 @@ from pathlib import Path
 
 from api.app.paths import UPLOAD_DIR
 from api.app.routers import news, teachers_router, auth, schedule
+from api.app.routers import disciplines
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -19,6 +20,7 @@ app.include_router(auth.admin_router)
 app.include_router(news.router)
 app.include_router(teachers_router.router)
 app.include_router(schedule.router)
+app.include_router(disciplines.router)
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
