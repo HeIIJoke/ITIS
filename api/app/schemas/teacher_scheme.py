@@ -63,6 +63,7 @@ class PublicTeacherResponse(BaseModel):
     first_name: str
     middle_name: Optional[str] = None
     position_id: Optional[int] = None
+    position_name: Optional[str] = None
     degree: Degree = Degree.NONE
     academic_title: AcademicTitle = AcademicTitle.NONE
     bio: Optional[str] = None
