@@ -80,7 +80,16 @@ export async function initProfileTeacher(params) {
         </div>
       </div>
 
-      ${t.bio ? `<div style="margin-top: 20px;"><h3>Биография</h3><p>${escapeHtml(t.bio)}</p></div>` : ''}
+      ${
+        t.bio
+          ? `
+    <div style="margin-top: 20px;">
+        <h3>Биография</h3>
+        <p style="white-space: pre-wrap; line-height: 1.7;">${escapeHtml(t.bio)}</p>
+    </div>
+`
+          : ''
+      }
     `;
   } catch (err) {
     if (err.name === 'AbortError') return;
