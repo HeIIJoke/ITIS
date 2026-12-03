@@ -34,16 +34,34 @@ def get_or_404(teacher_id: int, db: Session) -> Teacher:
         raise HTTPException(404, "Преподаватель не найден")
     return teacher
 
+@router.get("/public/{teacher_id}", response_model=PublicTeacherResponse)
+def get_public_teacher(teacher_id: int, db: Session = Depends(get_db)):
+    teacher = get_or_404(teacher_id, db)
+    return _attach_position_name(teacher, db)
+
+def _attach_position_name(teacher: Teacher, db: Session) -> Teacher:
+    if teacher.position_id is not None:
+        row = db.execute(
+            text("SELECT name FROM teacher_positions WHERE id = :pid"),
+            {"pid": teacher.position_id},
+        ).first()
+        teacher.position_name = row[0] if row else None
+    else:
+        teacher.position_name = None
+    return teacher
 
 @router.get("/public", response_model=List[PublicTeacherResponse])
 def get_public_teachers(db: Session = Depends(get_db)):
-    return db.query(Teacher).all()
+    teachers = db.query(Teacher).all()
+    if not teachers:
+        return []
 
+    rows = db.execute(text("SELECT id, name FROM teacher_positions")).all()
+    positions_map = {row[0]: row[1] for row in rows}
 
-@router.get("/public/{teacher_id}", response_model=PublicTeacherResponse)
-def get_public_teacher(teacher_id: int, db: Session = Depends(get_db)):
-    return get_or_404(teacher_id, db)
-
+    for t in teachers:
+        t.position_name = positions_map.get(t.position_id)
+    return teachers
 
 @router.get("", response_model=List[TeacherResponse], dependencies=[Depends(require_admin)])
 def get_teachers(db: Session = Depends(get_db)):
