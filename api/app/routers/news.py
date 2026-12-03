@@ -278,3 +278,54 @@ def create_news(
         print(f"Ошибка публикации новости: {error}")
 
         raise HTTPException(status_code=500, detail="Не удалось опубликовать новость")
+
+
+@router.put('/{news_id}', dependencies=[Depends(require_admin)])
+def update_news(
+    news_id: int,
+    title: str = Form(..., min_length=5, max_length=150),
+    content: str = Form(..., min_length=10),
+    category_id: int = Form(...),
+    is_event: bool = Form(False),
+    remove_image: bool = Form(False),
+    image: UploadFile = File(None),
+    db: Session = Depends(get_db),
+):
+    item = db.query(News).filter(News.id == news_id).first()
+    if item is None:
+        raise HTTPException(404, 'Новость не найдена')
+    category = db.query(NewsCategory).filter(NewsCategory.id == category_id).first()
+    if category is None:
+        raise HTTPException(400, 'Выбранная категория не существует')
+    title, content = title.strip(), content.strip()
+    if len(title) < 5 or len(content) < 10:
+        raise HTTPException(400, 'Заголовок: минимум 5 символов, текст: минимум 10')
+    new_path = None
+    try:
+        if image and image.filename:
+            extension = Path(image.filename).suffix.lower()
+            if image.content_type not in ('image/jpeg', 'image/png', 'image/webp') or extension not in ('.jpg', '.jpeg', '.png', '.webp'):
+                raise HTTPException(400, 'Разрешены только JPG, PNG и WEBP')
+            image.file.seek(0, 2)
+            size = image.file.tell()
+            image.file.seek(0)
+            if not 0 < size <= 5 * 1024 * 1024:
+                raise HTTPException(400, 'Размер изображения должен быть от 1 байта до 5 МБ')
+            new_path = NEWS_UPLOAD_DIR / f'{uuid.uuid4().hex}{extension}'
+            with new_path.open('wb') as file:
+                shutil.copyfileobj(image.file, file)
+            item.image_url = f'/uploads/news/{new_path.name}'
+        elif remove_image:
+            item.image_url = None
+        item.title = title
+        item.content = content
+        item.category_id = category.id
+        item.is_event = is_event
+        db.commit()
+    except Exception:
+        db.rollback()
+        if new_path is not None:
+            new_path.unlink(missing_ok=True)
+        raise
+    # Keep old files to avoid breaking any existing references.
+    return {'id': news_id, 'message': 'Новость обновлена'}
