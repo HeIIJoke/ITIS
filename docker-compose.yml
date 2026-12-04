@@ -53,11 +53,14 @@ services:
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
     ports:
       - "${APP_PORT:-8080}:8080"
+    volumes:
+      - uploads:/app/uploads
     networks:
       - itis
 
 volumes:
   pgdata:
+  uploads:
 
 networks:
   itis:
