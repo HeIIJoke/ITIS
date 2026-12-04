@@ -172,9 +172,10 @@ def update_teacher(
 
     if file and file.filename:
         if teacher.image_url:
-            old_file_path = UPLOAD_DIR / teacher.image_url.lstrip("/")
-            if old_file_path.exists():
-                os.remove(old_file_path)
+            old_file_path = TEACH_UPLOAD_DIR / Path(teacher.image_url).name
+
+            if old_file_path.is_file():
+                old_file_path.unlink()
 
         file_extension = Path(file.filename).suffix
         new_filename = f"teacher_{teacher.id}{file_extension}"
@@ -205,9 +206,9 @@ def delete_teacher(teacher_id: int, db: Session = Depends(get_db)):
     teacher = get_or_404(teacher_id, db)
 
     if teacher.image_url:
-        file_path = Path("frontend") / teacher.image_url.lstrip("/")
-        if file_path.exists():
-            os.remove(file_path)
+        file_path = TEACH_UPLOAD_DIR / Path(teacher.image_url).name
+        if file_path.is_file():
+            file_path.unlink()
 
     db.delete(teacher)
     db.commit()
