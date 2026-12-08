@@ -56,3 +56,14 @@ jobs:
           else
             echo "Тесты пока не добавлены. Шаг пропущен."
           fi
+
+  deploy-notification:
+    name: Уведомление сервера об обновлении
+    needs: backend-checks
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Send webhook
+        run: |
+          curl --fail-with-body -X POST "${{ secrets.DEPLOY_WEBHOOK_URL }}"
