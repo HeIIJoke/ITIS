@@ -13,3 +13,4 @@ pre-commit
 # EmailStr в схемах/формах требует отдельного пакета валидации email
 email-validator
 httpx2
+psycopg[binary]
