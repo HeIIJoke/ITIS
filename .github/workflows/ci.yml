@@ -1,0 +1,54 @@
+name: ITIS CI
+
+on:
+  push:
+    branches:
+      - main
+      - Info
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-checks:
+    name: Проверка Backend
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Получение исходного кода
+        uses: actions/checkout@v6
+
+      - name: Установка Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: api/requirements.txt
+
+      - name: Установка зависимостей
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r api/requirements.txt
+
+      - name: Проверка синтаксиса Python
+        run: |
+          python -m compileall -q api
+
+      - name: Установка pytest
+        run: pip install pytest
+
+      - name: Запуск тестов
+        run: |
+          if [ -d tests ]; then
+            pytest -v tests
+          elif [ -d api/tests ]; then
+            pytest -v api/tests
+          else
+            echo "Тесты пока не добавлены. Шаг пропущен."
+          fi
