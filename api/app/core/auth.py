@@ -95,3 +95,8 @@ def require_admin(user: User = Depends(current_user)) -> User:
     if user.role is None or user.role.name != "admin":
         raise HTTPException(403, "Требуются права администратора")
     return user
+
+def require_student(user: User = Depends(current_user)) -> User:
+    if user.role is None or user.role.name != "student":
+        raise HTTPException(403, "Загружать учебные материалы могут только студенты")
+    return user
