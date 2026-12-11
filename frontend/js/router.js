@@ -37,7 +37,7 @@ const routes = [
   },
   {
   path: /^\/materials\/?$/,
-  template: '/pages/materials/materials.html',
+  template: '/pages/materials.html',
   init: (_, account) => initMaterialsPage(account?.role),
   },
   {
