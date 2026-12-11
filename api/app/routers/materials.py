@@ -85,7 +85,7 @@ def get_materials(
                 m.created_at,
                 s.name AS subject_name,
                 COALESCE(
-                    CASE
+                    CASE 
                         WHEN st.id IS NOT NULL THEN CONCAT(st.last_name, ' ', LEFT(st.first_name, 1), '.')
                         ELSE NULL
                     END,
