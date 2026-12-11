@@ -1,4 +1,4 @@
-frofrom api.app.core.database import Base
+from api.app.core.database import Base
 from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.sql import func
 
