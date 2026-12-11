@@ -5,6 +5,7 @@ from api.app.routers import news, teachers_router, auth, schedule
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from api.app.routers import news, teachers_router, auth, schedule, materials
 
 app = FastAPI()
 
@@ -17,6 +18,8 @@ app.include_router(auth.admin_router)
 app.include_router(news.router)
 app.include_router(teachers_router.router)
 app.include_router(schedule.router)
+app.include_router(materials.router)
+
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
