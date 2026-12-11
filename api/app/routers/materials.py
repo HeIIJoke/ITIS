@@ -2,11 +2,13 @@ import shutil
 import uuid
 from pathlib import Path
 
-from api.app.core.auth import get_current_user, require_admin
+from api.app.core.auth import current_user, require_admin, require_student
 from api.app.core.database import get_db
+from api.app.models.auth import User
 from api.app.models.materials import StudyMaterial
 from api.app.paths import UPLOAD_DIR
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -16,7 +18,6 @@ MATERIALS_UPLOAD_DIR = UPLOAD_DIR / "materials"
 MATERIALS_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
-# 1. Получение списка дисциплин для выпадающих списков
 @router.get("/api/subjects")
 def get_subjects(db: Session = Depends(get_db)):
     try:
@@ -27,7 +28,6 @@ def get_subjects(db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail="Не удалось загрузить дисциплины")
 
 
-# 2. Получение списка материалов (одобренных или на проверке для админа)
 @router.get("/api/materials")
 def get_materials(
     page: int = Query(1, ge=1),
@@ -35,10 +35,14 @@ def get_materials(
     status: str = Query("approved"),
     subject_id: int = Query(None, ge=1),
     work_type: str = Query(None),
+    credentials: HTTPAuthorizationCredentials | None = Depends(HTTPBearer(auto_error=False)),
     db: Session = Depends(get_db),
 ):
-    # Публично можно смотреть только одобренные материалы
-    if status not in ("approved", "pending"):
+    if status == "pending":
+        admin = current_user(credentials=credentials, db=db)
+        if admin.role is None or admin.role.name != "admin":
+            raise HTTPException(status_code=403, detail="Требуются права администратора")
+    else:
         status = "approved"
 
     try:
@@ -55,13 +59,11 @@ def get_materials(
 
         where_sql = " AND ".join(where_clauses)
 
-        # Общее количество записей
         total = db.execute(
             text(f"SELECT COUNT(*) FROM public.study_materials m WHERE {where_sql}"),
             params,
         ).scalar()
 
-        # Количество материалов, ожидающих проверки (для бейджа админа)
         pending_count = db.execute(
             text("SELECT COUNT(*) FROM public.study_materials WHERE status = 'pending'")
         ).scalar()
@@ -122,12 +124,13 @@ def get_materials(
             "pending_count": pending_count,
         }
 
+    except HTTPException:
+        raise
     except Exception as error:
         print(f"Ошибка получения материалов: {error}")
         raise HTTPException(status_code=500, detail="Не удалось загрузить учебные материалы")
 
 
-# 3. Загрузка нового материала студентом
 @router.post("/api/materials", status_code=201)
 def create_material(
     title: str = Form(..., min_length=3, max_length=150),
@@ -135,20 +138,12 @@ def create_material(
     work_type: str = Form(...),
     description: str = Form(""),
     file: UploadFile = File(...),
-    current_user=Depends(get_current_user),
+    student: User = Depends(require_student),
     db: Session = Depends(get_db),
 ):
-    # Проверка роли: загружать может только студент
-    if getattr(current_user, "role", None) != "student":
-        raise HTTPException(
-            status_code=403,
-            detail="Загружать учебные материалы могут только студенты",
-        )
-
     file_path = None
 
     try:
-        # Проверка размера файла (макс. 20 МБ)
         file.file.seek(0, 2)
         file_size = file.file.tell()
         file.file.seek(0)
@@ -167,7 +162,6 @@ def create_material(
                 detail="Разрешены только файлы PDF, DOC, DOCX, ZIP, RAR, 7Z",
             )
 
-        # Сохраняем файл в папку uploads/materials под уникальным именем
         filename = f"{uuid.uuid4().hex}{extension}"
         file_path = MATERIALS_UPLOAD_DIR / filename
 
@@ -178,7 +172,7 @@ def create_material(
 
         new_material = StudyMaterial(
             subject_id=subject_id,
-            author_id=current_user.id,
+            author_id=student.id,
             title=title.strip(),
             description=description.strip() if description else None,
             work_type=work_type.strip(),
@@ -205,11 +199,10 @@ def create_material(
         raise HTTPException(status_code=500, detail="Не удалось загрузить файл")
 
 
-# 4. Одобрение материала администратором
 @router.patch("/api/materials/{material_id}/approve")
 def approve_material(
     material_id: int,
-    admin_user=Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
     material = db.query(StudyMaterial).filter(StudyMaterial.id == material_id).first()
@@ -218,17 +211,16 @@ def approve_material(
         raise HTTPException(status_code=404, detail="Материал не найден")
 
     material.status = "approved"
-    material.reviewed_by = getattr(admin_user, "id", None)
+    material.reviewed_by = admin.id
     db.commit()
 
     return {"id": material.id, "status": "approved"}
 
 
-# 5. Отклонение (и удаление с диска) материала администратором
 @router.delete("/api/materials/{material_id}")
 def delete_material(
     material_id: int,
-    admin_user=Depends(require_admin),
+    admin: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
     material = db.query(StudyMaterial).filter(StudyMaterial.id == material_id).first()
@@ -236,7 +228,6 @@ def delete_material(
     if not material:
         raise HTTPException(status_code=404, detail="Материал не найден")
 
-    # Удаляем физический файл из папки uploads/materials
     if material.file_url:
         filename = Path(material.file_url).name
         file_path = MATERIALS_UPLOAD_DIR / filename
