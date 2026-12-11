@@ -162,7 +162,7 @@ export async function initMaterialsPage(userRole) {
         const subjectSelect = document.getElementById("material-subject");
 
         try {
-            const response = await fetch("/api/subjects");
+            const response = await fetch("/api/materials/subjects");
             if (!response.ok) throw new Error("Не удалось загрузить дисциплины");
 
             const subjects = await response.json();
