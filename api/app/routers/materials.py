@@ -18,7 +18,7 @@ MATERIALS_UPLOAD_DIR = UPLOAD_DIR / "materials"
 MATERIALS_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 
 
-@router.get("/api/subjects")
+@router.get("/api/materials/subjects")
 def get_subjects(db: Session = Depends(get_db)):
     try:
         rows = db.execute(text("SELECT id, name FROM public.subjects ORDER BY name")).fetchall()
