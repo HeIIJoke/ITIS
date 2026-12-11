@@ -85,7 +85,10 @@ def get_materials(
                 m.created_at,
                 s.name AS subject_name,
                 COALESCE(
-                    NULLIF(TRIM(CONCAT(st.last_name, ' ', LEFT(st.first_name, 1), '.')), ''),
+                    CASE
+                        WHEN st.id IS NOT NULL THEN CONCAT(st.last_name, ' ', LEFT(st.first_name, 1), '.')
+                        ELSE NULL
+                    END,
                     u.login
                 ) AS author_name
             FROM public.study_materials m
