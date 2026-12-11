@@ -213,3 +213,23 @@ CREATE TABLE IF NOT EXISTS public.auth_sessions (
 );
 
 CREATE INDEX IF NOT EXISTS auth_sessions_expiry_idx ON public.auth_sessions (expires_at);
+
+-- ==========================================
+-- 6. УЧЕБНЫЕ МАТЕРИАЛЫ (Банк работ студентов)
+-- ==========================================
+
+CREATE TABLE IF NOT EXISTS public.study_materials (
+    id serial PRIMARY KEY,
+    subject_id integer REFERENCES public.subjects(id) ON DELETE SET NULL, -- Привязка к дисциплине
+    author_id integer NOT NULL REFERENCES public.users(id) ON DELETE CASCADE, -- Студент, загрузивший файл
+    title varchar(150) NOT NULL,                                             -- Название работы
+    description text,                                                        -- Описание / пояснение
+    work_type varchar(50) NOT NULL,                                          -- Тип: 'Курсовая', 'РГР', 'Лабораторная', 'Конспект', 'Другое'
+    file_url varchar(255) NOT NULL,                                          -- Путь к файлу на сервере
+    original_filename varchar(255) NOT NULL,                                 -- Исходное имя файла для скачивания
+    status varchar(20) NOT NULL DEFAULT 'pending',                           -- Статусы: 'pending', 'approved', 'rejected'
+    reviewed_by integer REFERENCES public.users(id) ON DELETE SET NULL,      -- ID администратора, проверившего работу
+    created_at timestamp DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_study_materials_status ON public.study_materials (status);
