@@ -6,6 +6,7 @@ import { initListTeachers } from './pages/teachers/list_teachers.js';
 import { initProfileTeacher } from './pages/teachers/profile_teachers.js';
 import { initNewsPage } from './pages/news.js';
 import { initNewsDetailPage } from './pages/news_detail.js';
+import { initMaterialsPage } from './pages/materials.js';
 import { renderAdminPanel } from './pages/admin.js';
 import { initSchedulePage } from './pages/schedule.js';
 import { initScheduleEditPage } from './pages/schedule-edit.js';
@@ -33,6 +34,11 @@ const routes = [
     path: /^\/news\/(\d+)\/?$/,
     template: '/pages/news/news_detail.html',
     init: (match) => initNewsDetailPage(match[1]),
+  },
+  {
+  path: /^\/materials\/?$/,
+  template: '/pages/materials/materials.html',
+  init: (_, account) => initMaterialsPage(account?.role),
   },
   {
     path: /^\/teachers\/admin\/?$/,
