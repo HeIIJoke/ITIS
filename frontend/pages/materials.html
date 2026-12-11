@@ -1,0 +1,108 @@
+<section class="news-page materials-page">
+  <div class="news-wrapper">
+
+    <div class="news-header">
+      <h1>Учебные материалы и работы</h1>
+      <!-- Кнопка отображается через JS только для роли student -->
+      <button id="toggle-material-form-btn" class="btn-add" hidden>Предложить материал</button>
+    </div>
+    
+  </div>
+
+  <!-- Форма загрузки для студентов -->
+  <div id="upload-material-card" class="publish-card hidden">
+
+    <h3>Загрузка материала на проверку</h3>
+    <p class="form-hint">Файл станет доступен всем пользователям после одобрения администратором.</p>
+    
+    <form id="material-form">
+
+      <div class="form-group">
+        <label for="material-title">Название работы</label>
+        <input type="text" id="material-title" maxlength="150" required placeholder="Например: РГР №2 по высшей математике">
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="material-subject">Дисциплина</label>
+          <select id="material-subject" required>
+              <option value="" disabled selected>Выберите предмет</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="material-type">Тип работы</label>
+          <select id="material-type" required>
+              <option value="" disabled selected>Выберите тип</option>
+              <option value="Курсовая">Курсовая работа</option>
+              <option value="РГР">РГР (Расчетно-графическая работа)</option>
+              <option value="Лабораторная">Лабораторная работа</option>
+              <option value="Конспект">Конспект / Шпаргалка</option>
+              <option value="Другое">Другое</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="material-description">Описание (необязательно)</label>
+        <textarea id="material-description" rows="3" placeholder="Укажите вариант, преподавателя или особенности работы..."></textarea>
+      </div>
+    
+      <div class="form-group">
+        <label>Файл работы (PDF, DOC, DOCX, ZIP, RAR, 7Z)</label>
+    
+        <input
+            type="file"
+            id="material-file"
+            accept=".pdf,.doc,.docx,.zip,.rar,.7z"
+            required
+            hidden
+        >
+    
+        <label for="material-file" class="upload-image-btn">
+            Выбрать файл
+        </label>
+    
+        <span id="selected-material-name" class="selected-file-name">
+            Файл не выбран
+        </span>
+      </div>
+
+      <div class="form-action">
+        <button type="submit" class="btn-submit">Отправить на проверку</button>
+        <button type="button" id="cancel-material-btn" class="btn-cancel">Отмена</button>
+      </div>
+
+    </form>
+
+  </div>
+
+  <!-- Вкладки модерации (показываются через JS только для роли admin) -->
+  <div id="admin-moderation-tabs" class="admin-tabs" hidden>
+    <button type="button" class="tab-btn active" data-status="approved">Опубликованные</button>
+    <button type="button" class="tab-btn" data-status="pending">Ожидают проверки <span id="pending-count"></span></button>
+  </div>
+
+  <!-- Фильтры -->
+  <div class="news-filters">
+    <select id="material-subject-filter">
+        <option value="">Все дисциплины</option>
+    </select>
+
+    <select id="material-type-filter">
+        <option value="">Все типы работ</option>
+        <option value="Курсовая">Курсовая работа</option>
+        <option value="РГР">РГР</option>
+        <option value="Лабораторная">Лабораторная работа</option>
+        <option value="Конспект">Конспект</option>
+        <option value="Другое">Другое</option>
+    </select>
+  </div>
+
+  <!-- Контейнер, куда JS будет подставлять карточки -->
+  <div id="materials-list" class="news-list"></div>
+
+  <!-- Пагинация -->
+  <div id="materials-pagination" class="news-pagination"></div>
+
+</section>
