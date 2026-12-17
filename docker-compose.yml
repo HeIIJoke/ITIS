@@ -15,6 +15,7 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./bd/sql_v2.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
       - ./bd/migrations/001_auth.sql:/docker-entrypoint-initdb.d/20-auth.sql:ro
+      - ./bd/migrations/002_suggestions.sql:/docker-entrypoint-initdb.d/30-suggestions.sql:ro
     ports:
       # удобно для подключения с хоста (pgAdmin/DBeaver).
       - "0.0.0.0:${DB_PORT:-5432}:5432"

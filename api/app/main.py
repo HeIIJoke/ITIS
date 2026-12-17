@@ -1,13 +1,33 @@
+from contextlib import asynccontextmanager
 from pathlib import Path
 
-from api.app.paths import UPLOAD_DIR
-from api.app.routers import news, teachers_router, auth, schedule
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
-from api.app.routers import news, teachers_router, auth, schedule, materials
 
-app = FastAPI()
+from api.app.core.database import engine, get_db
+from api.app.paths import UPLOAD_DIR
+from api.app.routers import (
+    auth,
+    materials,
+    news,
+    schedule,
+    suggestions,
+    teachers_router,
+)
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    if get_db not in application.dependency_overrides:
+        try:
+            suggestions.ensure_suggestions_table(engine)
+        except Exception as error:
+            print(f"Не удалось инициализировать таблицу suggestions: {error}")
+    yield
+
+
+app = FastAPI(lifespan=lifespan)
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 FRONTEND_DIR = (BASE_DIR / "frontend").resolve()
@@ -19,6 +39,7 @@ app.include_router(news.router)
 app.include_router(teachers_router.router)
 app.include_router(schedule.router)
 app.include_router(materials.router)
+app.include_router(suggestions.router)
 
 
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
