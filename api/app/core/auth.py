@@ -100,3 +100,16 @@ def require_student(user: User = Depends(current_user)) -> User:
     if user.role is None or user.role.name != "student":
         raise HTTPException(403, "Загружать учебные материалы могут только студенты")
     return user
+
+
+def optional_current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer),
+    db: Session = Depends(get_db),
+) -> User | None:
+    if credentials is None:
+        return None
+    try:
+        return current_user(credentials=credentials, db=db)
+    except HTTPException:
+        return None
+

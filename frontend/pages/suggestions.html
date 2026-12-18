@@ -1,0 +1,129 @@
+<section class="suggestions-page">
+  <header class="portal-heading">
+    <span>ОБРАТНАЯ СВЯЗЬ КАФЕДРЫ</span>
+    <h1>Доска предложений</h1>
+    <p>
+      Поделитесь идеей по улучшению учебного процесса, технического оснащения
+      или мероприятий кафедры ВТИСиТ
+    </p>
+  </header>
+
+  <div
+    id="suggestions-notice"
+    class="suggestions-notice"
+    role="status"
+    aria-live="polite"
+    hidden
+  ></div>
+
+  <div class="suggestions-form-card">
+    <div class="suggestions-form-head">
+      <h2>Отправить предложение</h2>
+      <p>
+        Укажите категорию и опишите вашу идею. Имя указывать необязательно —
+        предложение можно оставить анонимно.
+      </p>
+    </div>
+
+    <form id="suggestion-form" novalidate>
+      <div class="suggestions-form-grid">
+        <div class="suggestions-field">
+          <label for="suggestion-author">Ваше имя (необязательно)</label>
+          <input
+            type="text"
+            id="suggestion-author"
+            name="author_name"
+            maxlength="100"
+            placeholder="Оставьте пустым для отправки анонимно"
+          />
+        </div>
+
+        <div class="suggestions-field">
+          <label for="suggestion-category">Категория</label>
+          <select id="suggestion-category" name="category" required>
+            <option value="Учебный процесс">Учебный процесс</option>
+            <option value="Техническое оснащение">Техническое оснащение</option>
+            <option value="Мероприятия">Мероприятия</option>
+            <option value="Другое">Другое</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="suggestions-field">
+        <label for="suggestion-title">Заголовок</label>
+        <input
+          type="text"
+          id="suggestion-title"
+          name="title"
+          minlength="3"
+          maxlength="150"
+          required
+          placeholder="Кратко сформулируйте суть предложения..."
+        />
+      </div>
+
+      <div class="suggestions-field">
+        <label for="suggestion-content">Текст предложения</label>
+        <textarea
+          id="suggestion-content"
+          name="content"
+          rows="4"
+          minlength="5"
+          maxlength="3000"
+          required
+          placeholder="Подробно опишите ваше предложение и ожидаемый эффект..."
+        ></textarea>
+      </div>
+
+      <p
+        id="suggestion-form-error"
+        class="suggestions-form-error"
+        role="alert"
+        hidden
+      ></p>
+
+      <div class="suggestions-form-actions">
+        <button type="submit" id="submit-suggestion-btn" class="btn-primary">
+          Отправить предложение
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div
+    id="suggestions-category-filters"
+    class="suggestions-category-filters"
+    role="tablist"
+    aria-label="Фильтр по категориям"
+  >
+    <button type="button" class="category-filter-btn active" data-category="">
+      Все
+    </button>
+    <button
+      type="button"
+      class="category-filter-btn"
+      data-category="Учебный процесс"
+    >
+      Учебный процесс
+    </button>
+    <button
+      type="button"
+      class="category-filter-btn"
+      data-category="Техническое оснащение"
+    >
+      Техническое оснащение
+    </button>
+    <button
+      type="button"
+      class="category-filter-btn"
+      data-category="Мероприятия"
+    >
+      Мероприятия
+    </button>
+    <button type="button" class="category-filter-btn" data-category="Другое">
+      Другое
+    </button>
+  </div>
+
+  <div id="suggestions-list" class="suggestions-list"></div>
+</section>
